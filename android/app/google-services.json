@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "69827749259",
+    "project_id": "react-native-project-4102b",
+    "storage_bucket": "react-native-project-4102b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:69827749259:android:4221b610abb2d2cbe73b8e",
+        "android_client_info": {
+          "package_name": "com.newprojectname"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIOWgEfaQA7PogtXNadhy08ZzScLUPj6s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

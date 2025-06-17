@@ -5,9 +5,11 @@
  * @format
  */
 
-import React from 'react';
-import type {PropsWithChildren} from 'react';
+import React, { useEffect, useState } from 'react';
+import type { PropsWithChildren } from 'react';
 import {
+  Alert,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -15,7 +17,10 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-
+import {
+  RESULTS,
+  requestNotifications,
+} from 'react-native-permissions';
 import {
   Colors,
   DebugInstructions,
@@ -23,12 +28,16 @@ import {
   LearnMoreLinks,
   ReloadInstructions,
 } from 'react-native/Libraries/NewAppScreen';
+import { setNotificationsHandler } from './helpers/notificationsHelper';
+import messaging from '@react-native-firebase/messaging';
+import HomeScreen from './components/HomeScreen';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 
 type SectionProps = PropsWithChildren<{
   title: string;
 }>;
 
-function Section({children, title}: SectionProps): React.JSX.Element {
+function Section({ children, title }: SectionProps): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
   return (
     <View style={styles.sectionContainer}>
@@ -54,12 +63,64 @@ function Section({children, title}: SectionProps): React.JSX.Element {
   );
 }
 
+//firebase notification permissions
+
+export const isIos = () => Platform.OS === 'ios';
+export const isAndroid = () => Platform.OS === 'android';
+export const getPlatformVersion = () => Number(Platform.Version);
+
+export const requestNotificationsPermission = (onGranted: () => void, onBlocked?: () => void) => {
+  requestNotifications(['alert', 'sound', 'badge']).then(({ status }) => {
+    if (status === RESULTS.GRANTED) {
+      onGranted();
+    } else {
+      onBlocked?.();
+    }
+  });
+};
+
+//handler function
+
+
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
 
   const backgroundStyle = {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
+
+  //firebase 
+
+  useEffect(() => {
+    if (isIos() || (isAndroid() && getPlatformVersion() >= 33)) {
+      requestNotificationsPermission(async () => {
+        console.log("Granted");
+      await setNotificationsHandler();
+        //notification granted tasks
+      }, () => {
+        //notification denied tasks
+      });
+    }
+  }, [])
+
+  // Make the badge count to 0
+  useEffect(() => {
+    notifee.setBadgeCount(0).then(() => console.log('Badge count removed'));
+  }, []);
+
+  //foreground state message
+  // useEffect(() => {
+  //   const unsubscribe = messaging().onMessage(async remoteMessage => {
+  //     console.log(remoteMessage, "remoteMessage");
+  //     Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+  //   });
+  //   return unsubscribe;
+  // }, []);
+
+  //on logout call this delete the token
+  // useEffect(() => {
+  //     messaging().deleteToken();
+  //   }, []);
 
   /*
    * To keep the template simple and small we're adding padding to prevent view
@@ -80,8 +141,8 @@ function App(): React.JSX.Element {
       />
       <ScrollView
         style={backgroundStyle}>
-        <View style={{paddingRight: safePadding}}>
-          <Header/>
+        <View style={{ paddingRight: safePadding }}>
+          <Header />
         </View>
         <View
           style={{
@@ -89,7 +150,9 @@ function App(): React.JSX.Element {
             paddingHorizontal: safePadding,
             paddingBottom: safePadding,
           }}>
-          <Section title="Step One">
+          <Text>Welcome</Text>
+          <HomeScreen />
+          {/* <Section title="Step One">
             Edit <Text style={styles.highlight}>App.tsx</Text> to change this
             screen and then come back to see your edits.
           </Section>
@@ -102,7 +165,7 @@ function App(): React.JSX.Element {
           <Section title="Learn More">
             Read the docs to discover what to do next:
           </Section>
-          <LearnMoreLinks />
+          <LearnMoreLinks /> */}
         </View>
       </ScrollView>
     </View>
