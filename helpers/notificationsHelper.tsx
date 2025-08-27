@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Alert, Platform } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import axios from 'axios';
 // import { navigate } from './AppNavigation'
 
 export const channelId = 'missedAlarm';
@@ -45,16 +46,17 @@ export const setNotificationsHandler = async () => {
         const token = await messaging().getToken();
         if (token) {
             console.log(token, "token ");
+            axios.post('http://localhost:8000/api/register-fcm-token', { token: token }).then((res) => {
+                console.log(res, "res res");
+            }).catch((err) => {
+                console.log(err, "Errororrrporor");
+            })
         } else {
             console.log("Token bnot required");
         }
     } catch (error) {
         console.error("Error getting FCM token:", error);
     }
-
-
-    //api call to bancekn
-    // await passTokenToBackend(token);
 
     messaging().onTokenRefresh(async token => {
         //call api and pass the token
@@ -65,7 +67,7 @@ export const setNotificationsHandler = async () => {
         const isCreated = await notifee.isChannelCreated(channelId); // <-- AWAIT this check
         console.log(`Channel '${channelId}' exists: ${isCreated}`);
 
-         if (!isCreated) {
+        if (!isCreated) {
             await notifee.createChannel({ // <-- AWAIT this creation
                 id: channelId,
                 name: channelName,
